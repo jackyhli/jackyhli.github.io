@@ -35,6 +35,16 @@
    ========================================================================== */
 
 const DAILIES = [
+  {
+    title: "Tahoe retreat recap",
+    video: "/assets/video/tahoe-retreat.mp4",
+    preview: "/assets/video/tahoe-retreat-loop.mp4",
+    poster: "/assets/video/tahoe-retreat.jpg",
+    tag: "Recap vlog",
+    credit: "@calvsa",
+    aspect: "16:9",
+  },
+
 
   // Example for a @calvsa Instagram reel:
   // {
