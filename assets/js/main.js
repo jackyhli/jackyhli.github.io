@@ -227,6 +227,18 @@ if (longList && shortList) {
     : /tiktok\.com/.test(u) ? "tiktok"
     : /vimeo\.com/.test(u) ? "vimeo"
     : "link";
+  // Links to where a piece was originally posted. The first reads "View on Instagram ↗",
+  // later ones just "YouTube ↗". On phones the player bar drops the "View on".
+  const origLinks = (list, title, cls) => list.map((o, k) => {
+    const a = make("a", cls);
+    a.href = o.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    if (k === 0) a.appendChild(make("span", "orig-pre", "View on\u00a0"));
+    a.append(o.name + " ↗");
+    a.setAttribute("aria-label", "View on " + o.name + ": " + title + " (opens in a new tab)");
+    return a;
+  });
   const prettyDate = (s) => {
     const m = /^(\d{4})(?:-(\d{2}))?/.exec(String(s || ""));
     if (!m) return "";
@@ -243,8 +255,13 @@ if (longList && shortList) {
   const dialog = document.querySelector("[data-screening]");
   const frame = document.querySelector("[data-screening-frame]");
   const dTitle = document.querySelector("[data-screening-title]");
+  const dOrig = document.querySelector("[data-screening-orig]");
   // kind: "embed" (YouTube/Vimeo/Drive iframe), "video" (a file on this site) or "image"
-  const openPlayer = (kind, src, title, ratio, poster) => {
+  const openPlayer = (kind, src, title, ratio, poster, origs) => {
+    if (dOrig) {
+      dOrig.replaceChildren(...origLinks(origs || [], title, "screening-orig"));
+      dOrig.hidden = !(origs && origs.length);
+    }
     frame.innerHTML = "";
     dialog.style.setProperty("--ar", ratio);
     let el;
@@ -309,12 +326,16 @@ if (longList && shortList) {
       : platform === "instagram" || platform === "tiktok" || /\/shorts\//.test(d.url);
     const ratio = given || (isShort ? 9 / 16 : 16 / 9);
 
-    const card = make("a", "daily " + (isShort ? "daily--short" : "daily--long"));
+    // Each card is a box holding the playable link and, if there is one, a small
+    // link to the original post (links can't be nested, so they sit side by side).
+    const card = make("div", "daily " + (isShort ? "daily--short" : "daily--long"));
     card.style.setProperty("--ar", ratio.toFixed(4));
     if (/^still$/i.test(d.source || "")) card.classList.add("daily--still");
-    card.href = d.video || d.image || d.url;
-    card.target = "_blank";
-    card.rel = "noopener";
+    const link = make("a", "daily-link");
+    link.href = d.video || d.image || d.url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    card.appendChild(link);
 
     const thumb = make("span", "daily-thumb");
     const placeholder = () => {
@@ -359,13 +380,13 @@ if (longList && shortList) {
     const play = make("span", "daily-play");
     play.setAttribute("aria-hidden", "true");
     thumb.appendChild(play);
-    card.appendChild(thumb);
+    link.appendChild(thumb);
 
     const meta = make("span", "daily-meta");
     const bits = [d.tag, d.credit, prettyDate(d.date)].filter(Boolean).join(" · ");
     if (bits) meta.appendChild(make("span", "label", bits));
     meta.appendChild(make("span", "daily-title", d.title));
-    card.appendChild(meta);
+    link.appendChild(meta);
 
     const embed = d.video || d.image ? null : yt
       ? "https://www.youtube-nocookie.com/embed/" + yt + "?autoplay=1&rel=0"
@@ -373,15 +394,31 @@ if (longList && shortList) {
       : dr ? "https://drive.google.com/file/d/" + dr + "/preview"
       : null;
     const kind = d.video ? "video" : d.image ? "image" : embed ? "embed" : null;
+
+    // Link to the original post (likes, views, comments). `original` in dailies.js,
+    // or the YouTube/Vimeo link itself when the video plays here.
+    const origUrls = Array.isArray(d.original) ? d.original
+      : d.original ? [d.original]
+      : embed && (yt || vm) ? [d.url] : [];
+    const origs = origUrls.filter(Boolean).map((u) => {
+      const pl = platformOf(u);
+      return { url: u, name: pl === "link" ? "original" : PLATFORM_LABEL[pl] };
+    });
+    if (origs.length) {
+      const row = make("span", "daily-origs");
+      row.append(...origLinks(origs, d.title, "daily-orig"));
+      card.appendChild(row);
+    }
+
     if (kind) {
-      card.setAttribute("aria-label", (kind === "image" ? "View " : "Play ") + d.title);
-      card.addEventListener("click", (e) => {
+      link.setAttribute("aria-label", (kind === "image" ? "View " : "Play ") + d.title);
+      link.addEventListener("click", (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let new-tab clicks through
         e.preventDefault();
-        openPlayer(kind, d.video || d.image || embed, d.title, ratio.toFixed(4), src);
+        openPlayer(kind, d.video || d.image || embed, d.title, ratio.toFixed(4), src, origs);
       });
     } else {
-      card.setAttribute("aria-label", d.title + " (opens in a new tab)");
+      link.setAttribute("aria-label", d.title + " (opens in a new tab)");
     }
 
     (isShort ? shortList : longList).appendChild(card);

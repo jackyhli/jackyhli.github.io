@@ -27,6 +27,12 @@
    credit (optional) Who it was made for, e.g. "@calvsa".
    aspect (optional) The shape: "16:9", "9:16", "1:1", "4:5". Anything
           taller than it is wide goes in the short-form strip.
+   original (optional) Link to where the piece was posted (Instagram, TikTok,
+          YouTube...). Shows a "View on Instagram ↗" link under the card and in
+          the player, so people can see its likes and comments. YouTube and
+          Vimeo `url` entries get this link automatically. For more than one,
+          use a list: original: ["https://instagram...", "https://youtube..."]
+          (the first one is shown first).
    poster (optional) Cover image for a `video`, shown until it starts.
    preview (optional) A lighter, silent copy of a `video` for the looping
           preview in the grid. The full `video` (with sound) loads on tap.
@@ -40,6 +46,7 @@ const DAILIES = [
     video: "/assets/video/tahoe-retreat.mp4",
     preview: "/assets/video/tahoe-retreat-loop.mp4",
     poster: "/assets/video/tahoe-retreat.jpg",
+    original: "https://www.instagram.com/reel/DgTM9MrzzKL/",
     tag: "Recap vlog",
     credit: "@calvsa",
     aspect: "16:9",
@@ -59,6 +66,7 @@ const DAILIES = [
 
   {
     title: "Tour de Asia — culture show trailer",
+    original: ["https://www.instagram.com/p/DJovZjSud8r/", "https://www.youtube.com/watch?v=TFJGvldf1Sk"],
     url: "https://www.youtube.com/watch?v=TFJGvldf1Sk",
     date: "2025",
     tag: "Trailer",
@@ -74,6 +82,7 @@ const DAILIES = [
 
   {
     title: "Valentine's Day sale — Recycling Committee",
+    original: "https://www.instagram.com/p/DFeKOg4pCg4/",
     video: "/assets/video/valentines-sale.mp4",
     preview: "/assets/video/valentines-sale-loop.mp4",
     poster: "/assets/video/valentines-sale.jpg",
@@ -83,6 +92,7 @@ const DAILIES = [
 
   {
     title: "Merch drop",
+    original: "https://www.instagram.com/p/DImfPQwJ9Vy/",
     video: "/assets/video/merch-drop.mp4",
     preview: "/assets/video/merch-drop-loop.mp4",
     poster: "/assets/video/merch-drop.jpg",
@@ -92,6 +102,7 @@ const DAILIES = [
 
   {
     title: "Asian Night 2025 flyer",
+    original: "https://www.instagram.com/p/DJFjMDepNML/",
     image: "/assets/img/dailies/an25-flyer.jpg",
     date: "2025",
     tag: "Design",
