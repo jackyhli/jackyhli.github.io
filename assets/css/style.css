@@ -485,7 +485,7 @@ em, .it { font-style: italic; }
 }
 @media (max-width: 360px) {
   .laurel { height: 132px; padding: 0 calc(50% - 38px); background-size: 112% auto; }
-  .laurel .kicker { font-size: 0.5rem; letter-spacing: 0.06em; }
+  .laurel .kicker { font-size: 0.5625rem; letter-spacing: 0.04em; }
   .laurel-name { font-size: 0.8rem; margin-top: 4px; }
 }
 
@@ -1561,3 +1561,15 @@ html.motion-off .reticle, html.motion-off .spot { display: none; }
 .copyright { margin: 0; color: var(--dim); white-space: nowrap; }
 .hud-bottom .contact-links { margin-left: auto; }
 @media (max-width: 720px) { .hud-bottom .contact-links { margin-left: 0; } }
+
+/* Comfortable tap height (24px+) for links that sit on their own line */
+.credit-more { display: inline-flex; align-items: center; min-height: 28px; }
+.sheet--compact .sheet-row a { display: inline-flex; align-items: center; min-height: 28px; }
+
+/* Phones turned sideways: short screens, so the title and stage shrink to fit */
+@media (orientation: landscape) and (max-height: 500px) {
+  .stage { min-height: 0; padding-top: 40px; padding-bottom: 40px; }
+  .hero h1 { font-size: clamp(3.25rem, 19vh, 5.5rem); }
+  .subtitle { margin-top: 22px; }
+  .hero .now { margin-top: 14px; }
+}
