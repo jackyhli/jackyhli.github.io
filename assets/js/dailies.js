@@ -33,6 +33,10 @@
           Vimeo `url` entries get this link automatically. For more than one,
           use a list: original: ["https://instagram...", "https://youtube..."]
           (the first one is shown first).
+   alt    (optional) A description of an `image` for people using screen
+          readers. For a flyer or poster, include the words on it.
+   captions (optional) A captions file (.vtt) for a `video` with speech,
+          e.g. "/assets/video/tahoe-retreat.vtt". Shows as subtitles.
    poster (optional) Cover image for a `video`, shown until it starts.
    preview (optional) A lighter, silent copy of a `video` for the looping
           preview in the grid. The full `video` (with sound) loads on tap.
@@ -104,6 +108,7 @@ const DAILIES = [
     title: "Asian Night 2025 flyer",
     original: "https://www.instagram.com/p/DJFjMDepNML/",
     image: "/assets/img/dailies/an25-flyer.jpg",
+    alt: "Poster for Asian Night 2025, \"Tour De Asia\": a collage of performers, including dancers, a lion dance and fan dancers. Live at Boston Latin School Auditorium, May 16th, 2025 at 6 PM. Performers: KKCS, BLS Desi, Golden Sparrow, BLS Dance, Fashion Show, Zebra Therapy, BLS SEAL x VSS, Serena Rosenthal, BLS Breakers, BLS Koreo, Senior Dance.",
     date: "2025",
     tag: "Design",
     aspect: "4:5",

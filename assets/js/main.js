@@ -16,7 +16,10 @@ const SITE = {
   formspree: "https://formspree.io/f/mkjrjjer", // your Formspree form. Blank = form opens the visitor's email app.
 };
 
-const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// "motion-off" is set before the page paints by a small script in <head>: from the visitor's
+// own choice (the Pause motion button) or, if they never chose, their system setting.
+const motionOff = () => document.documentElement.classList.contains("motion-off");
+const REDUCED = motionOff();
 
 // ---------- Email helpers (anti-scraping) ----------
 const emailAddr = () => (SITE.email && SITE.email.user ? SITE.email.user + "\u0040" + SITE.email.domain : "");
@@ -133,7 +136,10 @@ if (form) {
     const bad = fields.filter((f) => !f.checkValidity());
     fields.forEach((f) => f.setAttribute("aria-invalid", bad.includes(f) ? "true" : "false"));
     if (bad.length) {
-      setState("error", "Missing a line — add your name, a valid email, and a message.", "error");
+      const names = { name: "your name", email: "a valid email", message: "a message" };
+      const list = bad.map((f) => names[f.name]);
+      const said = list.length > 1 ? list.slice(0, -1).join(", ") + " and " + list[list.length - 1] : list[0];
+      setState("error", "Missing a line — please add " + said + ".", "error");
       bad[0].focus();
       return;
     }
@@ -235,8 +241,9 @@ if (longList && shortList) {
     a.target = "_blank";
     a.rel = "noopener";
     if (k === 0) a.appendChild(make("span", "orig-pre", "View on\u00a0"));
-    a.append(o.name + " ↗");
-    a.setAttribute("aria-label", "View on " + o.name + ": " + title + " (opens in a new tab)");
+    a.append(o.name);
+    a.appendChild(make("span", "arrow", " ↗")).setAttribute("aria-hidden", "true");
+    a.appendChild(make("span", "sr-only", (k === 0 ? "" : " (View on " + o.name + ")") + ": " + title + " (opens in a new tab)"));
     return a;
   });
   const prettyDate = (s) => {
@@ -257,7 +264,7 @@ if (longList && shortList) {
   const dTitle = document.querySelector("[data-screening-title]");
   const dOrig = document.querySelector("[data-screening-orig]");
   // kind: "embed" (YouTube/Vimeo/Drive iframe), "video" (a file on this site) or "image"
-  const openPlayer = (kind, src, title, ratio, poster, origs) => {
+  const openPlayer = (kind, src, title, ratio, poster, origs, extra = {}) => {
     if (dOrig) {
       dOrig.replaceChildren(...origLinks(origs || [], title, "screening-orig"));
       dOrig.hidden = !(origs && origs.length);
@@ -268,6 +275,16 @@ if (longList && shortList) {
     if (kind === "video") {
       el = document.createElement("video");
       el.src = src;
+      el.setAttribute("aria-label", title);
+      if (extra.captions) {
+        const tr = document.createElement("track");
+        tr.kind = "captions";
+        tr.srclang = "en";
+        tr.label = "English";
+        tr.src = extra.captions;
+        tr.default = true;
+        el.appendChild(tr);
+      }
       if (poster) el.poster = poster;
       el.controls = true;
       el.autoplay = true;
@@ -276,7 +293,7 @@ if (longList && shortList) {
     } else if (kind === "image") {
       el = document.createElement("img");
       el.src = src;
-      el.alt = title;
+      el.alt = extra.alt || title;
     } else {
       el = document.createElement("iframe");
       el.src = src;
@@ -292,7 +309,7 @@ if (longList && shortList) {
   };
   dialog.addEventListener("close", () => {
     frame.innerHTML = "";
-    document.querySelectorAll("video.daily-loop[data-inview]").forEach((v) => v.play().catch(() => {}));
+    if (!motionOff()) document.querySelectorAll("video.daily-loop[data-inview]").forEach((v) => v.play().catch(() => {}));
   });
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
   document.querySelector("[data-screening-close]").addEventListener("click", () => dialog.close());
@@ -300,13 +317,13 @@ if (longList && shortList) {
   let longCount = 0;
   let shortCount = 0;
   // Silent looping previews: play only while on screen
-  const loopIO = "IntersectionObserver" in window && !REDUCED
+  const loopIO = "IntersectionObserver" in window
     ? new IntersectionObserver((entries) => entries.forEach((en) => {
         const v = en.target;
         if (en.isIntersecting) {
           v.dataset.inview = "";
           if (v.preload === "none") v.preload = "auto";
-          if (!dialog.open) v.play().catch(() => {});
+          if (!dialog.open && !motionOff()) v.play().catch(() => {});
         } else {
           delete v.dataset.inview;
           v.pause();
@@ -380,6 +397,7 @@ if (longList && shortList) {
     const play = make("span", "daily-play");
     play.setAttribute("aria-hidden", "true");
     thumb.appendChild(play);
+    thumb.setAttribute("aria-hidden", "true"); // decorative: the title below names the video
     link.appendChild(thumb);
 
     const meta = make("span", "daily-meta");
@@ -411,14 +429,14 @@ if (longList && shortList) {
     }
 
     if (kind) {
-      link.setAttribute("aria-label", (kind === "image" ? "View " : "Play ") + d.title);
+      link.prepend(make("span", "sr-only", kind === "image" ? "View image: " : "Play video: "));
       link.addEventListener("click", (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // let new-tab clicks through
         e.preventDefault();
-        openPlayer(kind, d.video || d.image || embed, d.title, ratio.toFixed(4), src, origs);
+        openPlayer(kind, d.video || d.image || embed, d.title, ratio.toFixed(4), src, origs, { alt: d.alt, captions: d.captions });
       });
     } else {
-      link.setAttribute("aria-label", d.title + " (opens in a new tab)");
+      link.appendChild(make("span", "sr-only", " (opens in a new tab)"));
     }
 
     (isShort ? shortList : longList).appendChild(card);
@@ -518,6 +536,17 @@ document.querySelectorAll(".term").forEach((term) => {
   });
 });
 document.addEventListener("click", () => document.querySelectorAll(".term.open").forEach((t) => t.classList.remove("open")));
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll(".term.open").forEach((t) => t.classList.remove("open"));
+  document.documentElement.classList.add("tips-off");
+});
+document.querySelectorAll(".term").forEach((term) => {
+  const on = () => document.documentElement.classList.remove("tips-off");
+  term.addEventListener("mouseleave", on);
+  term.addEventListener("blur", on);
+  term.addEventListener("click", on);
+});
 
 // ---------- About page: as many stills as fit beside the bio ----------
 const stillsCol = document.querySelector("[data-stills]");
@@ -682,7 +711,10 @@ document.querySelectorAll(".cam-switch").forEach((sw) => {
   const show = (i) => {
     cur = (i + cams.length) % cams.length;
     load(cams[cur]);
-    cams.forEach((c, k) => c.classList.toggle("is-on", k === cur));
+    cams.forEach((c, k) => {
+      c.classList.toggle("is-on", k === cur);
+      if (k === cur) c.removeAttribute("aria-hidden"); else c.setAttribute("aria-hidden", "true");
+    });
     btns.forEach((b, k) => {
       b.classList.toggle("is-on", k === cur);
       b.setAttribute("aria-pressed", String(k === cur));
@@ -702,3 +734,45 @@ document.querySelectorAll(".cam-switch").forEach((sw) => {
     x0 = null;
   }, { passive: true });
 });
+
+// ---------- Pause motion (footer button on every page) ----------
+// Stops the ticker, the blinking and drifting effects and the looping video previews.
+// The choice is remembered on this device.
+const motionBtns = document.querySelectorAll("[data-motion-toggle]");
+const syncMotion = () => motionBtns.forEach((b) => {
+  const off = motionOff();
+  b.setAttribute("aria-pressed", String(off));
+  const label = b.querySelector("[data-motion-label]");
+  if (label) label.textContent = off ? "Play motion" : "Pause motion";
+});
+motionBtns.forEach((b) => b.addEventListener("click", () => {
+  const off = !motionOff();
+  document.documentElement.classList.toggle("motion-off", off);
+  try { localStorage.setItem("jl-motion", off ? "off" : "on"); } catch (e) {}
+  document.querySelectorAll("video.daily-loop").forEach((v) => {
+    if (off) v.pause();
+    else if (v.hasAttribute("data-inview")) v.play().catch(() => {});
+  });
+  syncMotion();
+}));
+syncMotion();
+
+// ---------- Links that open a new tab say so to screen readers ----------
+const markNewTab = () => document.querySelectorAll('a[target="_blank"]').forEach((a) => {
+  if (a.dataset.newtab) return;
+  a.dataset.newtab = "1";
+  if (a.querySelector(".sr-only")) return;
+  if (a.hasAttribute("aria-label")) a.setAttribute("aria-label", a.getAttribute("aria-label") + " (opens in a new tab)");
+  else { const s = document.createElement("span"); s.className = "sr-only"; s.textContent = " (opens in a new tab)"; a.appendChild(s); }
+});
+markNewTab();
+window.addEventListener("load", markNewTab);
+
+// Anything reached with the keyboard shows at once, even before its scroll fade-in has run
+document.addEventListener("focusin", (e) => {
+  const el = e.target.closest && e.target.closest("[data-reveal]");
+  if (el) el.classList.add("in");
+});
+
+// Copyright year in the footer always shows the current year
+document.querySelectorAll("[data-year]").forEach((el) => { el.textContent = String(new Date().getFullYear()); });
