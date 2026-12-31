@@ -12,7 +12,7 @@
 
    src      (required) e.g. "/assets/img/stills/vsa-retreat.jpg"
    alt      (required) What's in the photo, for screen readers.
-   caption  (required) Short label under the photo, e.g. "Cal VSA retreat · 2026".
+   caption  (required) Short label under the photo, e.g. "Cal VSA · Retreat". For club events, use "Club · Event".
    width, height  (required) The photo's pixel size, so its frame has the right shape.
    overlay  (optional) The camera overlay drawn on top:
               "af"        focus box on a face. Set focus: [x%, y%] for where the face is.
@@ -27,7 +27,7 @@ const PHOTOS = [
   {
     src: "/assets/img/stills/vsa-retreat.jpg",
     alt: "Jacky with a lav mic and camera rig at the Cal VSA retreat",
-    caption: "Cal VSA retreat",
+    caption: "Cal VSA · Retreat",
     width: 800, height: 1200,
     overlay: "grid",
     settings: ["F2.8", "1/125", "ISO 1600"],
@@ -36,7 +36,7 @@ const PHOTOS = [
   {
     src: "/assets/img/stills/rcg-retreat.jpg",
     alt: "Jacky throwing peace signs on a lakeside beach at the Regents' Consulting Group retreat",
-    caption: "RCG retreat",
+    caption: "RCG · Retreat",
     width: 960, height: 1200,
     overlay: "af",
     focus: [52, 39],
@@ -46,7 +46,7 @@ const PHOTOS = [
   {
     src: "/assets/img/stills/sing-off.jpg",
     alt: "Jacky hosting on stage at the BLS Asia holiday sing-off",
-    caption: "BLS Asia sing-off",
+    caption: "BLS Asia · Sing-off",
     width: 1200, height: 800,
     overlay: "letterbox",
     settings: ["T1.8", "1/50", "ISO 3200"],

@@ -1563,7 +1563,7 @@ html.motion-off .reticle, html.motion-off .spot { display: none; }
 @media (max-width: 720px) { .hud-bottom .contact-links { margin-left: 0; } }
 
 /* Comfortable tap height (24px+) for links that sit on their own line */
-.credit-more { display: inline-flex; align-items: center; min-height: 28px; }
+.credit-more { display: flex; width: fit-content; align-items: center; min-height: 28px; }
 .sheet--compact .sheet-row a { display: inline-flex; align-items: center; min-height: 28px; }
 
 /* Phones turned sideways: short screens, so the title and stage shrink to fit */
@@ -1573,3 +1573,14 @@ html.motion-off .reticle, html.motion-off .spot { display: none; }
   .subtitle { margin-top: 22px; }
   .hero .now { margin-top: 14px; }
 }
+
+/* Extra detail on a credit's role line (e.g. "1 of 12 sophomores selected"): own line on narrow phones */
+.label-extra { white-space: nowrap; }
+@media (max-width: 340px) {
+  .label-sep { display: none; }
+  .label-extra { display: block; }
+}
+
+/* Photo captions: "Still 01" never breaks; a long caption wraps after its dot, right-aligned */
+.still-cap span:first-child { flex: none; white-space: nowrap; }
+.still-cap span:last-child { text-align: right; }
